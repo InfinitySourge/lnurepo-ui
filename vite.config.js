@@ -13,7 +13,9 @@ export default defineConfig(({ mode, command }) => {
       name: 'production-csp',
       transformIndexHtml(html) {
         if (command !== 'build') return html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
-        return html.replaceAll('https://api.lnurepo.info', origin.origin);
+        const csp = html.replaceAll('https://api.lnurepo.info', origin.origin);
+        // MSAL exchanges the sign-in code for tokens with fetch to Entra.
+        return env.VITE_ENTRA_CLIENT_ID ? csp.replace("connect-src 'self' " + origin.origin, "connect-src 'self' " + origin.origin + ' https://login.microsoftonline.com') : csp;
       },
     }],
     build: { sourcemap: false },

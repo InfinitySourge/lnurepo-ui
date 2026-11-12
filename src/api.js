@@ -1,4 +1,5 @@
 import { t } from './i18n/language.js';
+import { ENTRA, accessToken } from './entra.js';
 const configuredOrigin = import.meta.env.VITE_API_ORIGIN || 'https://api.lnurepo.info';
 const url = new URL(configuredOrigin);
 if (url.pathname !== '/' || url.search || url.hash || url.username || url.password
@@ -31,10 +32,17 @@ export async function request(path, { signal, method = 'GET', body, query } = {}
   signal?.addEventListener('abort', abort, { once: true });
   const timeout = setTimeout(abort, 12000);
   try {
+    const headers = body === undefined ? {} : { 'Content-Type': 'application/json' };
+    if (ENTRA) {
+      // The access token is attached here and only here, so it reaches nothing but API_ORIGIN.
+      const token = await accessToken();
+      if (!token) throw new ApiError(401);
+      headers.Authorization = 'Bearer ' + token;
+    }
     const response = await fetch(API_ORIGIN + path + suffix, {
-      method, credentials: 'include', cache: 'no-store', redirect: 'error',
-      signal: controller.signal,
-      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      method, credentials: ENTRA ? 'omit' : 'include', cache: 'no-store', redirect: 'error',
+      signal: controller.signal, headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     if (!response.ok) {
       let problem;

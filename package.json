@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite",
     "dev:team": "vite --host 127.0.0.1 --port 5173 --strictPort --mode team",
+    "dev:entra": "vite --host localhost --port 5173 --strictPort --mode entra",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
+    "@azure/msal-browser": "5.27.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4"

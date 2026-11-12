@@ -11,7 +11,8 @@ import ErrorPage from './pages/ErrorPage.jsx';
 import Loading from './components/Loading.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './auth.jsx';
-import { useAuth } from './auth-context.js';
+import { hasRole, useAuth } from './auth-context.js';
+import AdminPage from './pages/AdminPage.jsx';
 function ProtectedRoute({ children }) {
   const { t } = useI18n();
   const { user, profileUnavailable, loading, unavailable, retry } = useAuth();
@@ -19,6 +20,10 @@ function ProtectedRoute({ children }) {
   if (unavailable || profileUnavailable) return <ErrorPage code={503} retry={retry} />;
   if (!user) return <Navigate to="/login" replace />;
   return children;
+}
+function RoleRequired({ role, children }) {
+  const { user } = useAuth();
+  return hasRole(user, role) ? children : <Navigate to="/403" replace />;
 }
 function ProfileRequired({ children }) {
   const { profile } = useAuth();
@@ -34,6 +39,7 @@ export default function App() {
     <Route path="/favorites" element={<ProfileRequired><FavoritesPage /></ProfileRequired>} />
     <Route path="/profile/setup" element={<ProfilePage />} />
     <Route path="/faq" element={<FaqPage />} />
+    <Route path="/admin" element={<RoleRequired role="Admin"><AdminPage /></RoleRequired>} />
     </Route>
     <Route path="/403" element={<ErrorPage code={403} />} />
     <Route path="/500" element={<ErrorPage code={500} retry={() => window.location.reload()} />} />
