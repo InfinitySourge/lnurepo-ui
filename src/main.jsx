@@ -4,12 +4,18 @@ import './index.css';
 import App from './App.jsx';
 import { initializeTheme } from './theme.js';
 import { initializeLanguage } from './i18n/language.js';
+import { startEntra } from './entra.js';
 
 initializeTheme();
 initializeLanguage();
 
-createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>,
-);
+function render() {
+  createRoot(document.getElementById('root')).render(
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>,
+  );
+}
+
+// Finish a returning Entra redirect before the app asks the API who the user is.
+startEntra().catch(() => {}).finally(render);

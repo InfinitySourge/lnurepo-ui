@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AuthContext } from './auth-context.js';
 import { request, ApiError } from './api.js';
 import { isProfile } from './profile.js';
+import { ENTRA, signOut } from './entra.js';
 const initial = { user: null, profile: null, profileUnavailable: false, loading: true, unavailable: false };
 export function AuthProvider({ children }) {
   const [state, setState] = useState(initial);
@@ -33,6 +34,10 @@ export function AuthProvider({ children }) {
   }, [revision]);
   const retry = useCallback(() => { setState(initial); setRevision((value) => value + 1); }, []);
   async function logout() {
+    if (ENTRA) {
+      await signOut();
+      return;
+    }
     try { await request('/auth/logout', { method: 'POST' }); }
     catch (error) { if (error.status !== 401) throw error; }
     setProfileDraft(null);

@@ -1,7 +1,7 @@
 import { useI18n } from '../i18n/useI18n.js';
 import { useLayoutEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useAuth } from '../auth-context.js';
+import { hasRole, useAuth } from '../auth-context.js';
 import Brand from '../components/Brand.jsx';
 import Button from '../components/Button.jsx';
 import Modal from '../components/Modal.jsx';
@@ -26,7 +26,7 @@ export default function AppLayout({ children }) {
   }
   return <div className="app-page min-h-dvh">
     <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-slate-900">{t('navigation.skip')}</a>
-    <header className="flex h-16 items-center justify-between gap-3 bg-brand-950 px-4 text-white sm:px-8"><Brand /><Button variant="ghost" className="shrink-0 text-white hover:bg-white/10" busy={busy} onClick={leave}>{t('navigation.logout')}</Button></header>
+    <header className="flex h-16 items-center justify-between gap-3 bg-brand-950 px-4 text-white sm:px-8"><Brand /><div className="flex min-w-0 items-center gap-3"><span data-testid="header-user" className="hidden min-w-0 truncate text-sm sm:inline">{name}</span><Button variant="ghost" className="shrink-0 text-white hover:bg-white/10" busy={busy} onClick={leave}>{t('navigation.logout')}</Button></div></header>
     <div className="mx-auto grid max-w-[1500px] lg:min-h-[calc(100dvh_-_4rem)] lg:grid-cols-[260px_1fr]">
       <aside aria-label={t('navigation.aside')} className="app-panel min-w-0 border-b p-4 lg:border-r lg:border-b-0 lg:p-6">
         <div className="flex items-center gap-3 lg:block">
@@ -34,7 +34,7 @@ export default function AppLayout({ children }) {
           <h2 className="min-w-0 text-base font-semibold wrap-anywhere lg:text-lg">{name}</h2>
         </div>
         <p className="mt-2 hidden text-xs break-all text-slate-500 lg:block dark:text-slate-400">{user.email}</p>
-        <nav aria-label={t('navigation.label')} className="mt-4 grid grid-cols-4 gap-1.5 lg:mt-7 lg:grid-cols-1">{[['/', t('navigation.catalog')], ['/profile', t('navigation.profile')], ['/favorites', t('navigation.favorites')], ['/faq', t('navigation.faq')]].map(([to, label]) => <NavLink end={to === '/'} key={to} to={to} aria-label={label} className="app-nav-link"><span className="lg:hidden">{to === '/faq' ? t('navigation.help') : label}</span><span className="hidden lg:inline">{label}</span></NavLink>)}</nav>
+        <nav aria-label={t('navigation.label')} className="mt-4 grid grid-cols-4 gap-1.5 lg:mt-7 lg:grid-cols-1">{[['/', t('navigation.catalog')], ['/profile', t('navigation.profile')], ['/favorites', t('navigation.favorites')], ['/faq', t('navigation.faq')], ...(hasRole(user, 'Admin') ? [['/admin', t('navigation.admin')]] : [])].map(([to, label]) => <NavLink end={to === '/'} key={to} to={to} aria-label={label} className="app-nav-link"><span className="lg:hidden">{to === '/faq' ? t('navigation.help') : label}</span><span className="hidden lg:inline">{label}</span></NavLink>)}</nav>
         {!profile && <p role="status" className="mt-3 text-sm text-amber-800 dark:text-amber-200">{t('navigation.profileGate')}</p>}
         <a className="mt-2 hidden min-h-11 lg:inline-flex items-center text-xs text-blue-700 underline underline-offset-4 lg:mt-5 dark:text-blue-300" href="mailto:support@lnurepo.info">{t('navigation.report')}</a>
       </aside>

@@ -1,6 +1,8 @@
 .env
 .env.*
 !.env.example
+!.env.team
+!.env.entra
 logs
 *.log
 npm-debug.log*
